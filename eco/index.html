@@ -317,6 +317,10 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:20px}
   body *{visibility:hidden}
   .certimg{visibility:visible!important;position:fixed;left:0;top:0;width:297mm!important;height:210mm!important;max-width:none!important;box-shadow:none!important;border-radius:0!important;margin:0!important}
 }
+.wphoto{margin:4px 0 14px;text-align:center}.wphoto img{max-width:100%;max-height:520px;border-radius:14px;box-shadow:0 6px 18px #0f172a22;cursor:zoom-in;background:#fff}
+.wphoto figcaption{font-size:14px;color:#475569;margin-top:6px}
+.wphotos.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}.wphotos.two .wphoto img{max-height:420px}
+@media (max-width:760px){.wphotos.two{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -342,6 +346,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:20px}
 <div id="toast" class="hide"></div>
 
 <script src="../config.js"></script>
+<script src="photos.js"></script>
 <script>
 /* ===================== state ===================== */
 var CFG = null, TOKEN = null, ME = null, VIEW = [], SUM = null, ADM = null;
@@ -553,6 +558,12 @@ function goStep(uid, sid){
 }
 
 /* ===================== content: slides + interactive ===================== */
+function bookPhotos(L, p){
+  var a = (window.ECO_PHOTOS || {})[L.unit+'-'+L.lesson+'-'+p] || [];
+  if(!a.length) return '';
+  return '<div class="wphotos'+(a.length>1?' two':'')+'">'+a.map(function(x){ return '<figure class="wphoto"><img src="'+esc(x.src)+'" alt="'+esc(x.cap)+'" loading="lazy" onclick="zoomImg(this.src)"><figcaption>📷 '+esc(x.cap)+' <span class="muted">(ภาพจากหนังสือเรียน)</span></figcaption></figure>'; }).join('')+'</div>';
+}
+function zoomImg(src){ var m=document.createElement('div'); m.className='modal'; m.style.cursor='zoom-out'; m.onclick=function(){ m.remove(); }; m.innerHTML='<img src="'+src+'" style="max-width:96vw;max-height:92vh;border-radius:12px;background:#fff">'; document.body.appendChild(m); }
 var LES = null;
 function showContent(L){
   var sid = 'L'+(L.lesson+1)+'C';
@@ -567,6 +578,7 @@ function drawPage(){
   LES.seen[p] = 1;
   var tops = '', rest = '';
   pg.w.forEach(function(w,i){ var h = renderW(w, p, i); if(w.t==='ill') tops += h; else rest += h; });
+  tops += bookPhotos(L, p);
   var dots = L.pages.map(function(x,i){ var can = LES.done || LES.seen[i] || (i===p+1 && pageReady(p));
     return '<span class="sd '+(i===p?'cur ':'')+(LES.seen[i]?'seen ':'')+'" title="'+esc(x.t)+'" '+(can&&i!==p?'onclick="goPage('+i+')"':'')+'></span>'; }).join('');
   var last = p === n-1, ready = pageReady(p);
